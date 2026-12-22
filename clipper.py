@@ -444,7 +444,9 @@ def _get_youtube_auth_options(config=None):
 
 
 def _ytdlp_js_runtime_options():
-    """Enable Node.js JS runtime for yt-dlp when installed (e.g. Docker/Linux cloud)."""
+    """Prefer Deno (yt-dlp default >= 2.3) and fall back to Node.js when installed."""
+    if shutil.which("deno"):
+        return {"ytdlp_opts": {"js_runtimes": {"deno": {}}}, "cli_args": ["--js-runtimes", "deno"]}
     if shutil.which("node"):
         return {"ytdlp_opts": {"js_runtimes": {"node": {}}}, "cli_args": ["--js-runtimes", "node"]}
     return {"ytdlp_opts": {}, "cli_args": []}
@@ -499,12 +501,13 @@ def find_top_viral_moments(url, num_clips=3, min_gap_seconds=90, clip_duration=3
     import yt_dlp
     auth_opts = _get_youtube_auth_options(config)
     js_opts = _ytdlp_js_runtime_options()
+    yt_clients = ['default'] if auth_opts["ytdlp_opts"] else ['default', 'web_safari']
     base_opts = {
         'skip_download': True,
         'quiet': True,
         'no_warnings': True,
         'noplaylist': True,
-        'extractor_args': {'youtube': {'player_client': ['default', 'web_safari']}},
+        'extractor_args': {'youtube': {'player_client': yt_clients}},
     }
     base_opts.update(js_opts["ytdlp_opts"])
     base_opts.update(auth_opts["ytdlp_opts"])
@@ -514,7 +517,7 @@ def find_top_viral_moments(url, num_clips=3, min_gap_seconds=90, clip_duration=3
             'getcomments': True,
             'extractor_args': {
                 'youtube': {
-                    'player_client': ['default', 'web_safari'],
+                    'player_client': yt_clients,
                     'comment_sort': ['top'],
                     'max_comments': ['300', 'all', '300', '10'],
                 }
@@ -528,7 +531,8 @@ def find_top_viral_moments(url, num_clips=3, min_gap_seconds=90, clip_duration=3
             with yt_dlp.YoutubeDL(base_opts) as ydl:
                 info = ydl.extract_info(url, download=False)
         except Exception as base_exc:
-            if not auth_opts["ytdlp_opts"] and "not a bot" in str(base_exc).lower():
+            err_l = str(base_exc).lower()
+            if "not a bot" in err_l or "no player url" in err_l:
                 alt_opts = dict(base_opts)
                 alt_opts['extractor_args'] = {'youtube': {'player_client': ['web_safari', 'tv']}}
                 try:
