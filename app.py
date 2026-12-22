@@ -204,6 +204,47 @@ def _find_ssh() -> str | None:
     return shutil.which("ssh") or (r"C:\Windows\System32\OpenSSH\ssh.exe" if os.path.isfile(r"C:\Windows\System32\OpenSSH\ssh.exe") else None)
 
 
+def _find_tailscale() -> str | None:
+    for cand in (r"C:\Program Files\Tailscale\tailscale.exe", r"C:\Program Files (x86)\Tailscale\tailscale.exe"):
+        if os.path.isfile(cand):
+            return cand
+    return shutil.which("tailscale")
+
+
+_TS_CACHE: tuple[float, str] = (0.0, "")
+
+
+def _detect_tailscale_funnel_url(ttl_seconds: float = 10.0) -> str:
+    global _TS_CACHE
+    now = time.monotonic()
+    if (now - _TS_CACHE[0]) < ttl_seconds:
+        return _TS_CACHE[1]
+    exe = _find_tailscale()
+    if not exe:
+        _TS_CACHE = (now, "")
+        return ""
+    url = ""
+    try:
+        res = subprocess.run([exe, "funnel", "status", "--json"], capture_output=True, text=True, timeout=3)
+        if res.returncode == 0 and res.stdout.strip():
+            data = json.loads(res.stdout)
+            allow = data.get("AllowFunnel") or {}
+            web = data.get("Web") or {}
+            for host_port, enabled in allow.items():
+                if not enabled:
+                    continue
+                handlers = (web.get(host_port) or {}).get("Handlers") or {}
+                proxies_clipforge = any("8765" in str((h or {}).get("Proxy") or "") for h in handlers.values())
+                if proxies_clipforge or not handlers:
+                    host, _, port = str(host_port).partition(":")
+                    url = f"https://{host}" if (not port or port == "443") else f"https://{host}:{port}"
+                    break
+    except Exception:
+        url = ""
+    _TS_CACHE = (now, url)
+    return url
+
+
 class TunnelManager:
     def __init__(self):
         self._lock = threading.RLock()
@@ -217,6 +258,19 @@ class TunnelManager:
 
     def status_dict(self) -> dict[str, Any]:
         with self._lock:
+            ts_url = _detect_tailscale_funnel_url()
+            if ts_url:
+                lan_ip = _get_lan_ip()
+                lan_url = f"http://{lan_ip}:8765" if lan_ip else ""
+                return {
+                    "cloudflared_installed": True,
+                    "tunnel_status": "running",
+                    "tunnel_provider": "tailscale-funnel",
+                    "public_url": ts_url,
+                    "lan_url": lan_url,
+                    "tunnel_error": "",
+                    "qr_svg": _build_qr_svg(ts_url),
+                }
             has_cf = bool(_find_cloudflared())
             has_ssh = bool(_find_ssh())
             if self._proc and self._proc.poll() is not None:
@@ -240,6 +294,15 @@ class TunnelManager:
 
     def start(self, restart: bool = False) -> dict[str, Any]:
         with self._lock:
+            ts_url = _detect_tailscale_funnel_url(ttl_seconds=0.0)
+            if ts_url:
+                self.stop()
+                self._status = "running"
+                self._provider = "tailscale-funnel"
+                self._public_url = ts_url
+                self._error = ""
+                print(f"[ClipForge Phone] Permanent Tailscale Funnel URL: {ts_url}")
+                return self.status_dict()
             exe = _find_cloudflared()
             ssh_exe = _find_ssh()
             if not exe and not ssh_exe:
