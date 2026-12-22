@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+.clipforge_auth.json
+cookies.txt
+tools/
+output/*
+!output/.gitkeep
+output/source_previews/*
+frames/*
+!frames/.gitkeep
+scratch_*

@@ -1,0 +1,134 @@
+{
+  "url": "https://www.youtube.com/watch?v=JhZ0d4hK_3Q",
+  "urls": [],
+  "creator": "auto",
+  "num_clips": 1,
+  "clip_duration_seconds": 30,
+  "layout_template": "streamer_split",
+  "platforms": {
+    "youtube_shorts": true,
+    "instagram_reels": false,
+    "tiktok": false,
+    "youtube_widescreen": false
+  },
+  "audio_language": "hi",
+  "captions": {
+    "enabled": true,
+    "position": "between_split",
+    "font_size": 56,
+    "language": "auto",
+    "model": "small",
+    "device": "cpu",
+    "compute_type": "int8",
+    "beam_size": 1,
+    "word_level": true,
+    "words_per_line": 3,
+    "export_srt": true,
+    "auto_emojis": false
+  },
+  "silence_removal": {
+    "enabled": false,
+    "threshold_db": -32,
+    "min_duration": 0.8
+  },
+  "progress_bar": {
+    "enabled": true,
+    "height_pixels": 16
+  },
+  "styling": {
+    "header_title": "",
+    "sub_header": ""
+  },
+  "watermark": {
+    "enabled": false,
+    "youtube_channel": "",
+    "instagram_id": "",
+    "position": "bottom_right",
+    "appear_at_second": 2,
+    "disappear_at_second": -3,
+    "font_size": 28,
+    "opacity": 0.85
+  },
+  "thumbnail": {
+    "enabled": true,
+    "at_second": 5
+  },
+  "color_grading": {
+    "enabled": false,
+    "preset": "vibrant"
+  },
+  "zoom_effect": {
+    "enabled": false,
+    "intensity": 1.05
+  },
+  "subscribe_outro": {
+    "enabled": false,
+    "duration_seconds": 2,
+    "text": "SUBSCRIBE FOR MORE!",
+    "color": "#FF0000"
+  },
+  "background_music": {
+    "enabled": false,
+    "file": "music/background.mp3",
+    "volume": 0.15
+  },
+  "audio_normalize": {
+    "enabled": true
+  },
+  "studio_voice": {
+    "enabled": true
+  },
+  "speed_ramp": {
+    "enabled": false,
+    "slow_factor": 0.75,
+    "slow_duration_seconds": 3
+  },
+  "preview_gif": {
+    "enabled": false,
+    "duration_seconds": 4,
+    "fps": 12
+  },
+  "clip_history": {
+    "enabled": true
+  },
+  "naming": {},
+  "layout_settings": {
+    "crop_top_pct": 0,
+    "crop_bottom_pct": 0,
+    "crop_left_pct": 0,
+    "crop_right_pct": 0,
+    "focus_x": 50,
+    "focus_y": 50,
+    "top_region": {
+      "x": 0.28,
+      "y": 0.02,
+      "w": 0.44,
+      "h": 0.45
+    },
+    "bottom_region": {
+      "x": 0.0,
+      "y": 0.3,
+      "w": 1.0,
+      "h": 0.68
+    },
+    "split_ratio_pct": 50,
+    "crop_fit_mode": "cover"
+  },
+  "audio_sync": {
+    "enabled": false,
+    "offset_ms": 0
+  },
+  "video_outro": {
+    "enabled": true,
+    "duration_seconds": 5.4
+  },
+  "branding": {
+    "enabled": true,
+    "logo_path": "assets/logo.png"
+  },
+  "smart_hook": {
+    "enabled": true,
+    "text": "\ud83d\udd25 WAIT FOR THIS...",
+    "duration_seconds": 2.5
+  }
+}

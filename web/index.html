@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c1018">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+  <title>ClipForge AI — Creator Studio</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3.7">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#create" aria-label="ClipForge home">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span><b>clipforge</b><small>AI CREATOR STUDIO</small></span>
+      </a>
+      <div class="workspace-switcher">
+        <span class="workspace-avatar">CF</span>
+        <span class="workspace-copy"><b>My workspace</b><small>Local project</small></span>
+        <span class="chevron">⌄</span>
+      </div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="create"><span class="nav-icon">✦</span><span>Create clips</span><kbd>⌘ 1</kbd></button>
+        <button class="nav-item" data-view="library"><span class="nav-icon">▤</span><span>Media library</span><span class="nav-count" id="library-count">0</span></button>
+        <button class="nav-item" data-view="history"><span class="nav-icon">◷</span><span>Job history</span></button>
+      </nav>
+      <div class="nav-label nav-label-spaced">PREFERENCES</div>
+      <nav class="main-nav">
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <div class="help-orb">✳</div>
+          <b>Make every second count.</b>
+          <p>Turn long videos into scroll-stopping moments.</p>
+          <button id="flow-open" class="text-button">View the workflow <span>↗</span></button>
+        </div>
+        <div class="local-status"><span class="status-dot"></span><span><b>Local processing</b><small>Your files stay on this PC</small></span></div>
+        <div class="sidebar-footer">CLIPFORGE AI <span>v2.2</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><i>/</i><b id="breadcrumb-current">Create clips</b></div>
+        <div class="topbar-right">
+          <button type="button" class="phone-pill" id="phone-access-btn" title="Open on Phone via Free HTTPS Domain"><span class="status-dot" id="phone-dot"></span><span>📱 Phone link</span></button>
+          <div class="system-pill" id="system-pill"><span class="status-dot"></span><span>Checking tools…</span></div>
+          <div class="avatar">CF</div>
+        </div>
+      </header>
+
+      <section class="view active" id="view-create">
+        <div class="page-heading">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> CREATOR WORKSPACE</div><h1>Make something <em>viral.</em></h1><p>Find the moments worth sharing. Clip, caption and export them in one flow.</p></div>
+          <div class="heading-actions"><span class="local-chip">◉ &nbsp; Runs locally</span></div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-card"><div class="stat-icon purple">◈</div><div><span class="stat-label">Media assets</span><strong id="stat-assets">—</strong><small>In your output library</small></div></div>
+          <div class="stat-card"><div class="stat-icon blue">▶</div><div><span class="stat-label">Video exports</span><strong id="stat-videos">—</strong><small>Ready to publish</small></div></div>
+          <div class="stat-card"><div class="stat-icon green">⌁</div><div><span class="stat-label">Caption engine</span><strong id="stat-caption">Checking</strong><small id="stat-caption-sub">Whisper transcription</small></div></div>
+          <div class="stat-card"><div class="stat-icon amber">⌘</div><div><span class="stat-label">Render engine</span><strong id="stat-ffmpeg">Checking</strong><small id="stat-ffmpeg-sub">FFmpeg + FFprobe</small></div></div>
+        </div>
+
+        <div class="studio-grid">
+          <div class="left-column">
+            <section class="panel source-panel">
+              <div class="panel-heading"><div><div class="step-title"><span class="step-number">01</span><h2>Choose your source</h2></div><p>Paste one YouTube link or add multiple links, one per line.</p></div><span class="optional-tag">YOUTUBE</span></div>
+              <label class="field-label" for="video-urls">VIDEO URLS OR LOCAL FILES</label>
+              <div class="url-input-wrap"><span class="youtube-mark">▶</span><textarea id="video-urls" rows="2" placeholder="https://www.youtube.com/watch?v=… or local file path C:\Videos\gameplay.mp4&#10;Add another URL/path on a new line for batch mode"></textarea><span class="input-hint">↵</span></div>
+              <div class="source-foot"><span><span class="tiny-dot"></span> YouTube URLs or local PC video files (.mp4, .mkv, .mov)</span><span id="url-counter">0 sources added</span></div>
+              <div id="source-preview-panel" class="source-preview-panel hidden" aria-live="polite">
+                <div class="source-preview-status-icon" id="source-preview-status-icon">▶</div>
+                <div class="source-preview-status-copy"><b id="source-preview-status-text">Preparing automatic preview</b><small id="source-preview-meta">Paste one YouTube link. ClipForge will download a 10-second sample near a detected highlight.</small></div>
+                <div class="source-preview-video-wrap"><video id="source-preview-player" class="source-preview-video hidden" muted playsinline controls preload="metadata"></video><div class="source-preview-actions"><button type="button" id="source-preview-auth-btn" class="preview-next-button hidden" data-go="settings">YouTube Sign-In (Cookies) ⚙</button><button type="button" id="source-preview-next" class="preview-next-button" disabled>Next sample ↗</button><button type="button" id="source-preview-open-editor" class="preview-open-editor" disabled>Open mouse crop editor ↘</button></div></div>
+              </div>
+              <div class="mode-switch"><button class="mode-btn active" data-mode="auto">✦ &nbsp; AI highlights</button><button class="mode-btn" data-mode="manual">⌖ &nbsp; Manual timestamps</button></div>
+              <div class="manual-fields hidden" id="manual-fields">
+                <div class="field-grid three">
+                  <label><span class="field-label">START TIME</span><input id="manual-start" class="input" placeholder="00:30:00"></label>
+                  <label><span class="field-label">END TIME</span><input id="manual-end" class="input" placeholder="00:30:45"></label>
+                  <label><span class="field-label">CLIP TITLE</span><input id="manual-title" class="input" placeholder="Epic reaction"></label>
+                </div>
+                <p class="inline-note">Use HH:MM:SS or MM:SS. The selected section will be clipped exactly.</p>
+              </div>
+            </section>
+
+            <section class="panel settings-panel">
+              <div class="panel-heading"><div><div class="step-title"><span class="step-number">02</span><h2>Clip settings</h2></div><p>Shape the highlights and choose your creator style.</p></div><button class="reset-button" id="reset-settings">↺ Reset</button></div>
+              <div class="field-grid three">
+                <label><span class="field-label">NUMBER OF CLIPS</span><input id="num-clips" type="number" min="1" max="500" step="1" value="2" class="input" placeholder="e.g. 5, 15, 25" list="clip-count-presets"><datalist id="clip-count-presets"><option value="1"><option value="2"><option value="3"><option value="4"><option value="5"><option value="6"><option value="8"><option value="10"><option value="15"><option value="20"><option value="30"><option value="50"></datalist></label>
+                <label><span class="field-label">CLIP LENGTH</span><select id="clip-duration" class="input"><option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="35" selected>35 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="120">2 minutes</option></select></label>
+                <label><span class="field-label">CREATOR THEME</span><select id="creator" class="input"><option value="auto">Auto detect</option><option value="ishowspeed">IShowSpeed</option><option value="carryminati">CarryMinati</option><option value="mythpat">Mythpat</option><option value="mrbeast">MrBeast</option></select></label>
+              </div>
+              <div class="field-grid two field-gap-top">
+                <label><span class="field-label">VIDEO LAYOUT</span><select id="layout" class="input"><option value="auto">Smart auto layout</option><option value="streamer_split">Streamer split · 50/50 Neon Glass</option><option value="dual_region_split">Two custom video regions · mouse editor</option><option value="full_blur_shorts">Full Screen Blur Shorts · 16:9 Center + Top Logo/Title + Bottom Subtitles</option><option value="floating_pip">Floating PiP · gaming full-screen with corner facecam</option><option value="crop_fill">Fill screen · crop to 9:16</option><option value="blurred_background">Blurred background · full source visible</option><option value="fit_full">Fit full frame · black canvas</option><option value="stretch">Stretch to full screen</option></select></label>
+                <div class="field-title-col">
+                  <label><span class="field-label">TOP TITLE <small>OPTIONAL</small></span><input id="header-title" class="input" placeholder="Auto: Unique viral title for each clip"></label>
+                  <label class="lock-aspect-label title-hide-toggle"><input type="checkbox" id="hide-header-pill"> <span>Hide top header badge on video (Clean look)</span></label>
+                </div>
+              </div>
+              <div class="layout-editor">
+                <div class="layout-editor-head"><div><b>Framing & crop editor</b><small>Trim the original frame before placing it in the vertical canvas. Values are percentages.</small></div><button class="reset-button" id="reset-crop" type="button">Reset crop</button></div>
+                <div class="crop-grid" id="manual-edge-crop-controls">
+                  <label class="range-field"><span>Crop top <output id="crop-top-value">0%</output></span><input id="crop-top" type="range" min="0" max="40" step="1" value="0"></label>
+                  <label class="range-field"><span>Crop bottom <output id="crop-bottom-value">0%</output></span><input id="crop-bottom" type="range" min="0" max="40" step="1" value="0"></label>
+                  <label class="range-field"><span>Crop left <output id="crop-left-value">0%</output></span><input id="crop-left" type="range" min="0" max="40" step="1" value="0"></label>
+                  <label class="range-field"><span>Crop right <output id="crop-right-value">0%</output></span><input id="crop-right" type="range" min="0" max="40" step="1" value="0"></label>
+                </div>
+                <div class="crop-grid focus-grid" id="crop-focus-controls">
+                  <label class="range-field"><span>Fill focus · left / right <output id="focus-x-value">50%</output></span><input id="focus-x" type="range" min="0" max="100" step="1" value="50"></label>
+                  <label class="range-field"><span>Fill focus · top / bottom <output id="focus-y-value">50%</output></span><input id="focus-y" type="range" min="0" max="100" step="1" value="50"></label>
+                </div>
+                <p class="inline-note hidden" id="layout-compat-note">Streamer split uses its creator-specific camera/gameplay crop regions. Choose another layout to use the manual edge-crop sliders.</p>
+                <p class="inline-note">Full Screen Blur Shorts keeps the entire 16:9 video uncropped in the center with top &amp; bottom blur, top channel logo + title, and bottom subtitles. Fill screen crops overflow.</p>
+                <div id="dual-region-editor" class="dual-region-editor hidden">
+                  <div class="dual-editor-title-row">
+                    <div><b>Mouse crop selector</b><small>Your YouTube link automatically creates a lightweight 10-second preview around a detected highlight. Drag and resize the two crop boxes; the same normalized regions are applied to the full-resolution source when rendering.</small></div>
+                    <div class="preview-editor-actions"><button type="button" id="source-preview-refresh" class="preview-refresh-button">↻ Generate 10-sec preview</button><button type="button" id="ai-auto-face-btn" class="preview-refresh-button" style="border-color:#00e5ff;color:#00e5ff;">✨ AI Auto Face-Detect</button><label class="file-pick-button" for="crop-preview-file">＋ Local file<input id="crop-preview-file" type="file" accept="video/*"></label></div>
+                  </div>
+                  <div class="crop-mode-bar">
+                    <span class="crop-mode-title">Output choice:</span>
+                    <div class="crop-mode-group">
+                      <button type="button" class="btn-crop-mode active" data-crop-mode="both">✂️ Both (Split Screen)</button>
+                      <button type="button" class="btn-crop-mode" data-crop-mode="top">🔝 Only TOP Video</button>
+                      <button type="button" class="btn-crop-mode" data-crop-mode="bottom">🔽 Only BOTTOM Video</button>
+                    </div>
+                  </div>
+                  <div class="dual-editor-tabs">
+                    <button type="button" class="region-tab active" data-region-tab="top"><span class="region-swatch top-swatch"></span> Select TOP video</button>
+                    <button type="button" class="region-tab" data-region-tab="bottom"><span class="region-swatch bottom-swatch"></span> Select BOTTOM video</button>
+                    <button type="button" id="draw-new-region" class="region-tab draw-region-button">＋ Draw new box</button>
+                    <div class="preset-ratio-group">
+                      <span class="preset-label">Split:</span>
+                      <button type="button" class="btn-preset-ratio active" data-preset-ratio="50">50/50</button>
+                      <button type="button" class="btn-preset-ratio" data-preset-ratio="35">35/65</button>
+                      <button type="button" class="btn-preset-ratio" data-preset-ratio="30">30/70</button>
+                      <button type="button" class="btn-preset-ratio" data-preset-ratio="40">40/60</button>
+                      <button type="button" class="btn-preset-ratio" data-preset-ratio="70">70/30</button>
+                    </div>
+                    <label class="split-ratio-field"><span>Top panel height <output id="split-ratio-value">50%</output></span><input id="split-ratio" type="range" min="15" max="80" step="1" value="50"></label>
+                  </div>
+                  <div class="dual-editor-workspace">
+                    <div class="source-editor-column">
+                      <div class="editor-column-label"><span>01 · SOURCE VIDEO</span><small>Drag a box to create · drag inside to move · drag handles to resize</small></div>
+                      <div id="crop-stage-placeholder" class="crop-stage-placeholder"><div class="placeholder-icon">▣</div><b>Paste a YouTube link to load a preview automatically</b><small>ClipForge downloads a 10-second sample around a detected highlight. You can also load a local file if needed.</small></div>
+                      <div id="crop-source-stage" class="crop-source-stage hidden">
+                        <video id="crop-source-video" muted playsinline preload="metadata"></video>
+                        <div id="crop-box-top" class="crop-box crop-box-top" data-region-box="top"><span>TOP SOURCE</span><i data-handle="nw"></i><i data-handle="n"></i><i data-handle="ne"></i><i data-handle="e"></i><i data-handle="se"></i><i data-handle="s"></i><i data-handle="sw"></i><i data-handle="w"></i></div>
+                        <div id="crop-box-bottom" class="crop-box crop-box-bottom" data-region-box="bottom"><span>BOTTOM SOURCE</span><i data-handle="nw"></i><i data-handle="n"></i><i data-handle="ne"></i><i data-handle="e"></i><i data-handle="se"></i><i data-handle="s"></i><i data-handle="sw"></i><i data-handle="w"></i></div>
+                      </div>
+                      <div class="source-player-controls hidden" id="crop-player-controls"><button type="button" id="crop-play-toggle">▶ Play</button><input id="crop-player-seek" type="range" min="0" max="1000" value="0"><span id="crop-player-time">00:00 / 00:00</span></div>
+                    </div>
+                    <div class="output-editor-column">
+                      <div class="editor-column-label"><span>02 · 9:16 OUTPUT</span><small id="output-drag-hint">👆 Drag panel to pan · Drag line to resize</small></div>
+                      <div class="dual-output-frame"><canvas id="dual-output-preview" width="360" height="640"></canvas></div>
+
+                      <!-- Interactive 9:16 Framing Control Pad -->
+                      <div class="output-control-pad">
+                        <div class="panel-selector-bar">
+                          <button type="button" id="select-top-panel-btn" class="btn-panel-tab active" data-panel="top"><span class="region-swatch top-swatch"></span> <b>TOP</b> (Facecam)</button>
+                          <button type="button" id="select-bottom-panel-btn" class="btn-panel-tab" data-panel="bottom"><span class="region-swatch bottom-swatch"></span> <b>BOTTOM</b> (Gameplay)</button>
+                        </div>
+
+                        <!-- Alignment & Nudge Pad -->
+                        <div class="nudge-section">
+                          <div class="nudge-row">
+                            <span class="nudge-label">Pan X:</span>
+                            <button type="button" id="nudge-left" class="btn-nudge" title="Pan Left">◀ Left</button>
+                            <button type="button" id="nudge-center-x" class="btn-nudge" title="Center Horizontally">⏺ Center</button>
+                            <button type="button" id="nudge-right" class="btn-nudge" title="Pan Right">▶ Right</button>
+                          </div>
+                          <div class="nudge-row">
+                            <span class="nudge-label">Pan Y:</span>
+                            <button type="button" id="nudge-top" class="btn-nudge" title="Pan Top">▲ Top</button>
+                            <button type="button" id="nudge-center-y" class="btn-nudge" title="Center Vertically">⏺ Mid</button>
+                            <button type="button" id="nudge-bottom" class="btn-nudge" title="Pan Bottom">▼ Bottom</button>
+                          </div>
+                        </div>
+
+                        <!-- Custom Width & Height Freeform Sliders -->
+                        <div class="dimension-section">
+                          <div class="dim-row">
+                            <span class="dim-label">Width:</span>
+                            <input type="range" id="box-width-slider" min="5" max="100" step="1" value="44">
+                            <output id="box-width-val" class="dim-val">44%</output>
+                          </div>
+                          <div class="dim-row">
+                            <span class="dim-label">Height:</span>
+                            <input type="range" id="box-height-slider" min="5" max="100" step="1" value="45">
+                            <output id="box-height-val" class="dim-val">45%</output>
+                          </div>
+                        </div>
+
+                        <!-- Zoom controls -->
+                        <div class="zoom-section">
+                          <span class="nudge-label">Zoom:</span>
+                          <button type="button" id="zoom-out-btn" class="btn-zoom-step" title="Zoom Out (Show More)">−</button>
+                          <input type="range" id="panel-zoom-slider" min="50" max="220" step="2" value="100">
+                          <button type="button" id="zoom-in-btn" class="btn-zoom-step" title="Zoom In (Focus Close)">+</button>
+                          <span id="panel-zoom-val" class="zoom-val-badge">100%</span>
+                        </div>
+
+                        <!-- Quick Presets -->
+                        <div class="output-quick-tools">
+                          <button type="button" id="quick-match-aspect" class="btn-quick-tool" title="Auto-match exact 9:16 panel aspect ratio">📐 Fit 9:16</button>
+                          <button type="button" id="quick-center-face" class="btn-quick-tool">✨ AI Face</button>
+                          <button type="button" id="quick-fit-gameplay" class="btn-quick-tool">🎮 Fit Game</button>
+                          <button type="button" id="quick-reset-active" class="btn-quick-tool btn-quick-reset" title="Reset active panel box">↺ Reset</button>
+                        </div>
+                        <div class="lock-aspect-wrapper" style="display:grid;gap:6px;">
+                          <label class="lock-aspect-label"><input type="checkbox" id="lock-panel-aspect"> <span>🔓 Lock aspect ratio to panel</span></label>
+                          <label class="lock-aspect-label"><input type="checkbox" id="crop-fill-panel" checked> <span>⛶ Fill panel cleanly (Full edge-to-edge frame)</span></label>
+                        </div>
+                      </div>
+
+                      <div class="region-info-list"><div><span class="region-swatch top-swatch"></span><span><b>Top crop</b><small id="top-region-info">28%, 2% · 44 × 45%</small></span></div><div><span class="region-swatch bottom-swatch"></span><span><b>Bottom crop</b><small id="bottom-region-info">0%, 30% · 100 × 68%</small></span></div></div>
+                    </div>
+                  </div>
+                  <div class="dual-editor-actions"><button type="button" id="reset-dual-regions" class="reset-button">↺ Reset both boxes</button><span>Tip: choose TOP or BOTTOM, then draw directly over the source video with your mouse.</span></div>
+                </div>
+              </div>
+              <label class="field-label sub-field-label" for="sub-header">SUBTITLE / HOOK <small>OPTIONAL</small></label>
+              <input id="sub-header" class="input" placeholder="Auto: Unique viral hook per clip (e.g. Wait for reaction)">
+            </section>
+
+            <section class="panel export-panel">
+              <div class="panel-heading"><div><div class="step-title"><span class="step-number">03</span><h2>Export destinations</h2></div><p>Choose YouTube Shorts, Full-Screen Blur Shorts, or Long Video (16:9).</p></div><span class="selected-count" id="export-count">1 selected</span></div>
+              <div class="platform-grid">
+                <label class="platform-option"><input type="checkbox" id="platform-youtube" checked><span class="platform-logo yt">▶</span><span class="platform-copy"><b>YouTube Shorts</b><small>9:16 · 1080 × 1920</small></span><span class="checkmark">✓</span></label>
+                <label class="platform-option"><input type="checkbox" id="platform-shorts-blur"><span class="platform-logo blur">◫</span><span class="platform-copy"><b>Shorts · Full Screen Blur</b><small>16:9 center (no cut) · Top logo &amp; title · Bottom subtitle</small></span><span class="checkmark">✓</span></label>
+                <label class="platform-option"><input type="checkbox" id="platform-wide"><span class="platform-logo wide">▰</span><span class="platform-copy"><b>YouTube Long Video</b><small>16:9 · 1920 × 1080</small></span><span class="checkmark">✓</span></label>
+              </div>
+            </section>
+
+            <section class="panel caption-panel">
+              <div class="panel-heading"><div><div class="step-title"><span class="step-number">04</span><h2>Captions & audio</h2></div><p>Choose YouTube dubbed audio language &amp; accurate synced captions.</p></div><label class="switch"><input id="captions-enabled" type="checkbox" checked><span class="slider"></span></label></div>
+              <div class="field-grid two" style="margin-bottom:14px;">
+                <label><span class="field-label">YOUTUBE AUDIO LANGUAGE</span><select id="audio-language" class="input"><option value="hi" selected>Hindi (हिन्दी · Use YouTube Hindi track if available)</option><option value="en">English (अंग्रेजी track)</option><option value="auto">Auto (YouTube original/default)</option></select></label>
+                <label><span class="field-label">CAPTION LANGUAGE</span><select id="caption-language" class="input"><option value="auto" selected>Auto detect (Recommended)</option><option value="en">English</option><option value="hi">Hindi</option><option value="hinglish">Hinglish (Roman Hindi)</option><option value="gu">Gujarati</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="bn">Bengali</option><option value="mr">Marathi</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="pt">Portuguese</option><option value="ja">Japanese</option><option value="ko">Korean</option></select></label>
+              </div>
+              <div class="caption-controls" id="caption-controls">
+                <div class="field-grid two">
+                  <label><span class="field-label">CAPTION POSITION</span><select id="caption-position" class="input"><option value="between_split" selected>Between streamer & gameplay (Middle)</option><option value="bottom">Bottom (Standard)</option><option value="top">Top</option></select></label>
+                  <label><span class="field-label">TEXT SIZE</span><select id="caption-size" class="input"><option value="44">Compact</option><option value="52">Medium</option><option value="56" selected>Large</option><option value="64">Extra large</option></select></label>
+                </div>
+                <div class="field-grid two field-gap-top">
+                  <label><span class="field-label">WHISPER MODEL</span><select id="caption-model" class="input"><option value="tiny">Tiny · Fastest</option><option value="base">Base · Fast</option><option value="small" selected>Small · Balanced</option><option value="medium">Medium · Accurate</option><option value="large-v3">Large v3 · Best quality</option><option value="large-v3-turbo">Large v3 Turbo</option></select></label>
+                  <label style="display:flex;align-items:flex-end;font-size:11px;color:#8fa1b5;padding-bottom:8px;">Prefer Hindi automatically selects YouTube's [hi] dubbed audio track when available and falls back safely otherwise.</label>
+                </div>
+                <div class="caption-feature-row"><label class="feature-check"><input id="word-level" type="checkbox" checked><span class="fake-check">✓</span><span><b>Word-synchronised captions</b><small>Highlight words in time with the audio</small></span></label><label class="feature-check"><input id="srt-export" type="checkbox" checked><span class="fake-check">✓</span><span><b>Export editable SRT</b><small>Keep a subtitle file beside each video</small></span></label><div class="caption-quality"><span class="quality-dot"></span> Whisper AI transcription</div></div>
+                <div class="audio-note"><span class="audio-icon">♫</span><span><b>Original voice is kept and sync-adjustable</b><small>The source audio is retained. The sync correction moves the voice and its captions together; normalisation balances loudness.</small></span></div>
+                <div class="audio-sync-editor">
+                  <div class="audio-sync-head"><div><b>Voice / lip-sync correction</b><small>Negative moves speech earlier. Positive moves speech later. Captions follow the same correction.</small></div><label class="switch compact-switch"><input id="audio-sync-enabled" type="checkbox"><span class="slider"></span></label></div>
+                  <label class="range-field sync-range"><span>Audio offset <output id="audio-sync-offset-value">0 ms · no adjustment</output></span><input id="audio-sync-offset" type="range" min="-5000" max="5000" step="50" value="0"></label>
+                  <div class="sync-range-scale"><span>−5s · advance</span><span>0 · unchanged</span><span>+5s · delay</span></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel advanced-panel">
+              <button class="advanced-toggle" id="advanced-toggle" aria-expanded="false"><span><span class="step-number">05</span><b>Advanced effects & branding</b><small>Fine-tune the look and feel of your exports</small></span><span class="advanced-chevron">⌄</span></button>
+              <div class="advanced-content hidden" id="advanced-content">
+                <div class="advanced-grid">
+                  <label class="effect-row"><span><b>Studio voice enhancer</b><small>AI broadcast mic warmth & crisp vocals</small></span><input id="studio-voice-enabled" type="checkbox" checked></label>
+                  <label class="effect-row"><span><b>AI auto face-centering</b><small>Auto-detect & center streamer facecam</small></span><input id="auto-face-enabled" type="checkbox" checked></label>
+                  <label class="effect-row"><span><b>Smart jump-cut silence removal</b><small>Auto-trim dead air & silent pauses</small></span><input id="silence-removal-enabled" type="checkbox"></label>
+                  <label class="effect-row"><span><b>CapCut style auto-emojis</b><small>Auto-insert emojis on words</small></span><input id="auto-emojis-enabled" type="checkbox"></label>
+                  <label class="effect-row"><span><b>Progress bar</b><small>Animated timeline indicator</small></span><input id="progress-enabled" type="checkbox" checked></label>
+                  <label class="effect-row"><span><b>Auto thumbnail</b><small>Export a 16:9 cover image</small></span><input id="thumbnail-enabled" type="checkbox" checked></label>
+                  <label class="effect-row"><span><b>Color grading</b><small>Apply a cinematic colour preset</small></span><input id="grading-enabled" type="checkbox"></label>
+                  <label class="effect-row"><span><b>Subtle zoom</b><small>Add a gentle camera push-in</small></span><input id="zoom-enabled" type="checkbox"></label>
+                  <label class="effect-row"><span><b>Subscribe outro</b><small>End card for your channel</small></span><input id="outro-enabled" type="checkbox"></label>
+                  <label class="effect-row"><span><b>Video outro clip</b><small>Append your custom ShubhamVerse end card</small></span><input id="video-outro-enabled" type="checkbox" checked></label>
+                  <label class="effect-row"><span><b>Smart 2s hook banner</b><small>Eye-catching hook badge in first 2.5s</small></span><input id="smart-hook-enabled" type="checkbox" checked></label>
+                  <label class="effect-row"><span><b>ShubhamVerse logo</b><small>Corner brand watermark</small></span><input id="branding-logo-enabled" type="checkbox" checked></label>
+                  <label class="effect-row"><span><b>Background music</b><small>Mix a local music track</small></span><input id="music-enabled" type="checkbox"></label>
+                  <label class="effect-row"><span><b>Speed-ramp intro</b><small>Slow down the opening seconds</small></span><input id="ramp-enabled" type="checkbox"></label>
+                  <label class="effect-row"><span><b>Preview GIF</b><small>Create a quick animated preview</small></span><input id="gif-enabled" type="checkbox"></label>
+                  <label class="effect-row"><span><b>Audio normalisation</b><small>Balance output loudness</small></span><input id="audio-normalize" type="checkbox" checked></label>
+                  <label class="effect-row"><span><b>Watermark</b><small>Add your social handles</small></span><input id="watermark-enabled" type="checkbox"></label>
+                </div>
+                <div class="field-grid two field-gap-top">
+                  <label><span class="field-label">SMART HOOK TEXT</span><input id="smart-hook-text" class="input" placeholder="🔥 WAIT FOR THIS..."></label>
+                  <label><span class="field-label">BRAND LOGO PATH</span><input id="branding-logo-path" class="input" placeholder="assets/logo.png"></label>
+                </div>
+                <div class="field-grid two field-gap-top">
+                  <label><span class="field-label">COLOR PRESET</span><select id="grading-preset" class="input"><option value="vibrant">Vibrant</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="moody">Moody</option><option value="cinematic">Cinematic</option></select></label>
+                  <label><span class="field-label">MUSIC FILE PATH</span><input id="music-file" class="input" placeholder="music/background.mp3"></label>
+                </div>
+                <div class="field-grid two field-gap-top">
+                  <label><span class="field-label">YOUTUBE HANDLE</span><input id="youtube-handle" class="input" placeholder="@yourchannel"></label>
+                  <label><span class="field-label">INSTAGRAM HANDLE</span><input id="instagram-handle" class="input" placeholder="@yourinstagram"></label>
+                </div>
+              </div>
+            </section>
+
+            <div class="generate-row"><div class="generate-hint"><span class="lock-icon">⌑</span><span>Only public YouTube URLs · You control your output files</span></div><button class="primary-button" id="generate-button"><span class="button-spark">✦</span><span>Generate clips</span><span class="button-arrow">→</span></button></div>
+            <div class="error-banner hidden" id="form-error"></div>
+          </div>
+
+          <aside class="right-column">
+            <section class="preview-card">
+              <div class="preview-top"><span class="live-tag"><i></i> CREATION FLOW</span><span class="preview-dots">•••</span></div>
+              <div class="flow-visual">
+                <div class="flow-node source-node"><span class="node-icon">▶</span><span><b>Source video</b><small>YouTube URL</small></span><span class="node-check">✓</span></div>
+                <div class="flow-connector"><span></span><small>Analyse & detect</small></div>
+                <div class="flow-node detect-node"><span class="node-icon">✦</span><span><b>AI highlight finder</b><small>Comments · Replay peaks</small></span><span class="node-check">✓</span></div>
+                <div class="flow-connector"><span></span><small>Transcribe & compose</small></div>
+                <div class="flow-node caption-node"><span class="node-icon">≋</span><span><b>Caption + audio sync</b><small>Whisper · FFmpeg</small></span><span class="node-check">✓</span></div>
+                <div class="flow-connector"><span></span><small>Render formats</small></div>
+                <div class="flow-outputs"><div><b>9:16</b><small>Shorts</small></div><div><b>16:9</b><small>Long Video</small></div></div>
+              </div>
+              <div class="preview-bottom"><span class="sparkle-small">✧</span><span>One source. Multiple ready-to-post formats.</span></div>
+            </section>
+
+            <section class="panel readiness-panel"><div class="side-panel-heading"><div><b>System readiness</b><small>Required local tools</small></div><span class="refresh-icon" id="refresh-system" title="Refresh">↻</span></div><div class="readiness-list" id="readiness-list"><div class="readiness-item"><span class="readiness-spinner"></span><span>Checking local tools…</span></div></div></section>
+            <section class="tip-card"><div class="tip-icon">✧</div><div><b>Caption quality tip</b><p>Use <strong>Medium</strong> or <strong>Large v3</strong> for clearer speech recognition. Small is faster and works well for clean audio.</p></div></section>
+          </aside>
+        </div>
+
+        <section class="panel job-panel hidden" id="job-panel">
+          <div class="job-heading">
+            <div>
+              <div class="step-title"><span class="step-number">LIVE</span><h2 id="job-title">Processing your video</h2></div>
+              <p id="job-stage">Preparing the pipeline…</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <button type="button" class="outline-button danger-button" id="cancel-job-btn" style="padding:4px 12px;font-size:12px;">✕ Cancel / Clear Queue</button>
+              <span class="job-status queued" id="job-status">QUEUED</span>
+            </div>
+          </div>
+          <div class="progress-track"><div id="job-progress-bar"></div></div>
+          <div class="progress-meta"><b id="job-progress-label">0% complete</b><span id="job-time-label">Waiting to start</span></div>
+          <div class="job-log" id="job-log"><div class="log-line muted">Job output will appear here.</div></div>
+          <div class="job-results hidden" id="job-results"></div>
+        </section>
+
+        <section class="recent-section"><div class="section-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>Recent exports</h2></div><button class="subtle-button" data-go="library">View media library <span>→</span></button></div><div class="asset-grid" id="recent-assets"><div class="empty-state">Your generated clips and thumbnails will appear here.</div></div></section>
+      </section>
+
+      <section class="view" id="view-library">
+        <div class="page-heading simple-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR OUTPUTS</div><h1>Media <em>library.</em></h1><p>Preview and download clips, thumbnails, GIF previews, subtitle files and metadata.</p></div><div style="display:flex;gap:10px;align-items:center;"><a class="primary-button" id="download-all-zip-btn" href="/api/outputs/download-zip" download style="text-decoration:none;padding:7px 14px;font-size:12px;display:inline-flex;align-items:center;gap:6px;"><span>↓</span> Download all (ZIP)</a><button class="outline-button danger-button" id="clear-all-outputs">🗑 Delete all media</button><button class="outline-button" id="refresh-outputs">↻ Refresh library</button></div></div>
+        <div class="library-toolbar"><div class="filter-tabs"><button class="filter-tab active" data-filter="all">All files</button><button class="filter-tab" data-filter="video">Videos</button><button class="filter-tab" data-filter="image">Images</button><button class="filter-tab" data-filter="gif">GIFs</button><button class="filter-tab" data-filter="text">Text &amp; subtitles</button></div><span class="library-total" id="library-total">0 items</span></div>
+        <div class="library-grid" id="library-grid"><div class="empty-state">No generated media yet. Create your first clips to see them here.</div></div>
+      </section>
+
+      <section class="view" id="view-history">
+        <div class="page-heading simple-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> ACTIVITY</div><h1>Job <em>history.</em></h1><p>Review previously generated platform exports.</p></div><div style="display:flex;gap:10px;align-items:center;"><button class="outline-button danger-button" id="clear-all-history">🗑 Clear history</button><button class="outline-button" id="refresh-history">↻ Refresh history</button></div></div>
+        <section class="panel history-panel"><div id="history-list" class="history-list"><div class="empty-state">No job history recorded yet.</div></div></section>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="page-heading simple-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> PREFERENCES</div><h1>Studio <em>settings.</em></h1><p>Manage defaults and inspect the local processing environment.</p></div><button class="primary-button small-primary" id="save-config">Save settings <span>→</span></button></div>
+        <div class="settings-layout"><section class="panel settings-info"><div class="panel-heading"><div><div class="step-title"><span class="step-number">01</span><h2>Caption engine defaults</h2></div><p>These are applied whenever you create a new job. CUDA requires a compatible NVIDIA driver and CTranslate2 installation.</p></div></div><div class="field-grid two"><label><span class="field-label">DEFAULT MODEL</span><select id="setting-model" class="input"><option value="tiny">Tiny</option><option value="base">Base</option><option value="small">Small</option><option value="medium">Medium</option><option value="large-v3">Large v3</option><option value="large-v3-turbo">Large v3 Turbo</option></select></label><label><span class="field-label">COMPUTE DEVICE</span><select id="setting-device" class="input"><option value="cpu">CPU · Compatible</option><option value="auto">Auto detect</option><option value="cuda">NVIDIA CUDA</option></select></label></div><div class="field-grid two field-gap-top"><label><span class="field-label">CPU / GPU PRECISION</span><select id="setting-compute" class="input"><option value="int8">INT8 · CPU friendly</option><option value="float16">Float16 · GPU</option><option value="float32">Float32 · High compatibility</option><option value="default">Auto / default</option></select></label><label><span class="field-label">WHISPER BEAM SIZE</span><select id="setting-beam" class="input"><option value="1" selected>1 · Fastest (Recommended)</option><option value="3">3 · Balanced</option><option value="5">5 · Slower / careful</option><option value="8">8 · Slowest</option></select></label></div></section>
+          <section class="panel environment-panel"><div class="panel-heading"><div><div class="step-title"><span class="step-number">02</span><h2>Local environment</h2></div><p>Make sure all required tools are installed.</p></div><button class="reset-button" id="refresh-system-2">↻ Check again</button></div><div class="environment-list" id="environment-list"></div><div class="setup-callout"><b>First-time setup?</b><p>Run <code>setup.bat</code> from the project folder. Install FFmpeg separately and make sure it is available in PATH.</p></div></section>
+          <section class="panel settings-info" style="grid-column:1/-1;"><div class="panel-heading"><div><div class="step-title"><span class="step-number">03</span><h2>YouTube Sign-In (Age-Restricted Videos)</h2></div><p>Required only if YouTube asks to confirm your age. Your cookies stay 100% on your local computer.</p></div><span id="cookies-status-badge" class="optional-tag">NOT SET</span></div><div class="field-grid two"><label><span class="field-label">AUTH MODE</span><select id="setting-yt-auth-mode" class="input"><option value="none">Off · Public videos only</option><option value="cookies_file">Use uploaded cookies.txt (Recommended)</option><option value="browser">Read from signed-in browser</option></select></label><label><span class="field-label">SIGNED-IN BROWSER (IF BROWSER MODE)</span><select id="setting-yt-auth-browser" class="input"><option value="firefox">Firefox</option><option value="chrome">Chrome (close Chrome first)</option><option value="edge">Microsoft Edge (close Edge first)</option><option value="brave">Brave</option><option value="opera">Opera</option></select></label></div><div class="field-gap-top" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;"><label class="file-pick-button" for="cookies-file-upload" style="cursor:pointer;">＋ Upload cookies.txt<input id="cookies-file-upload" type="file" accept=".txt" style="display:none;"></label><button type="button" id="clear-cookies-btn" class="outline-button danger-button">🗑 Remove cookies.txt</button><span id="cookies-upload-note" style="font-size:12px;color:#8d9aab;">Export cookies.txt from YouTube using a browser extension like "Get cookies.txt LOCALLY", then upload it here.</span></div></section>
+        </div>
+      </section>
+
+      <footer class="main-footer"><span>CLIPFORGE AI <b>·</b> Built for creators</span><span>Local-first video workflow <b>✦</b></span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="flow-modal"><div class="modal"><div class="modal-head"><div><div class="eyebrow">END-TO-END PIPELINE</div><h2>From long-form to <em>short-form.</em></h2></div><button class="modal-close" id="flow-close">×</button></div><div class="modal-flow"><div class="modal-step"><b>01</b><span><strong>Source intake</strong><small>Paste a YouTube link; ClipForge reads the video details automatically.</small></span></div><div class="modal-step"><b>02</b><span><strong>Highlight discovery + preview</strong><small>Find likely highlights and download a 10-second sample around a detected moment. Cycle through alternate samples.</small></span></div><div class="modal-step"><b>03</b><span><strong>Mouse crop selection</strong><small>Use the automatic preview to frame separate top and bottom areas; final output uses the original source.</small></span></div><div class="modal-step"><b>04</b><span><strong>Audio & captions</strong><small>Extract clean 16 kHz audio, transcribe with Whisper and time captions to individual words.</small></span></div><div class="modal-step"><b>05</b><span><strong>Visual composition</strong><small>Apply layout, branding, progress, colour and audio processing.</small></span></div><div class="modal-step"><b>06</b><span><strong>Platform exports</strong><small>Render selected formats, thumbnails, previews and upload metadata.</small></span></div></div><div class="modal-foot"><span class="status-dot"></span> Jobs and generated files are handled on your local computer.</div></div></div>
+
+  <div class="modal-backdrop hidden" id="phone-modal">
+    <div class="modal phone-modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">FREE HTTPS DOMAIN · PHONE ACCESS</div>
+          <h2>Use ClipForge on <em>your phone.</em></h2>
+        </div>
+        <button class="modal-close" id="phone-close">×</button>
+      </div>
+      <div class="phone-modal-body">
+        <div class="phone-qr-wrap">
+          <div class="phone-qr-box" id="phone-qr-box"><span class="inline-note">Generating QR…</span></div>
+          <small>Scan QR from phone camera</small>
+        </div>
+        <div class="phone-details-col">
+          <div class="phone-field">
+            <span class="field-label">FREE PUBLIC HTTPS LINK (MOBILE DATA / ANYWHERE)</span>
+            <div class="phone-copy-row">
+              <input id="phone-public-url" class="input" readonly placeholder="Starting Cloudflare tunnel…">
+              <button type="button" class="outline-button" id="copy-phone-url">Copy</button>
+            </div>
+            <small class="inline-note" id="phone-tunnel-status">Checking tunnel…</small>
+          </div>
+          <div class="phone-field">
+            <span class="field-label">PHONE LOGIN PIN (KEEPS STRANGERS OUT)</span>
+            <div class="phone-copy-row">
+              <input id="phone-pin-input" class="input" maxlength="16" placeholder="6-digit PIN">
+              <button type="button" class="outline-button" id="save-phone-pin">Save PIN</button>
+              <button type="button" class="outline-button" id="regen-phone-pin">↻ New</button>
+            </div>
+          </div>
+          <div class="phone-field">
+            <span class="field-label">HOME WI-FI LINK (SAME WI-FI ONLY)</span>
+            <div class="phone-copy-row">
+              <input id="phone-lan-url" class="input" readonly placeholder="Not detected">
+              <button type="button" class="outline-button" id="copy-lan-url">Copy</button>
+            </div>
+          </div>
+          <div class="phone-actions-row">
+            <button type="button" class="primary-button small-primary" id="start-phone-tunnel">⚡ Start / Refresh Domain</button>
+            <button type="button" class="outline-button danger-button" id="stop-phone-tunnel">Stop Tunnel</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot"><span class="status-dot"></span> Works on Android &amp; iPhone browser — use &ldquo;Add to Home Screen&rdquo; to install as an app. Keep this PC on while rendering.</div>
+    </div>
+  </div>
+
+  <div class="auth-gate hidden" id="auth-gate">
+    <div class="auth-card">
+      <div class="eyebrow"><span class="eyebrow-line"></span> REMOTE PHONE ACCESS</div>
+      <h2>Enter Studio <em>PIN</em></h2>
+      <p>Enter the ClipForge PIN shown on your PC (<code>Phone link</code> button) to unlock the studio on this device.</p>
+      <form id="auth-form" class="auth-form">
+        <input id="auth-pin-input" class="input auth-pin-input" type="password" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter PIN" required>
+        <button type="submit" class="primary-button auth-submit" id="auth-submit-btn">Unlock Studio →</button>
+      </form>
+      <div class="error-banner hidden" id="auth-error"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=4.2"></script>
+</body>
+</html>

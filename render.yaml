@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: clipforge-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: CLIPFORGE_CLOUD
+        value: "1"
+      - key: CLIPFORGE_PIN
+        value: "091997"
