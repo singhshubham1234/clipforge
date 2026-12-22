@@ -1182,7 +1182,14 @@ def create_source_preview(request: SourcePreviewRequest):
                 )
             except Exception as exc:
                 msg = str(exc)
-                if "confirm your age" in msg.lower() or "sign in" in msg.lower():
+                low = msg.lower()
+                if "not a bot" in low:
+                    msg = (
+                        f"{msg} — YouTube blocked this cloud server IP with a bot check. "
+                        "Open Studio Settings → YouTube Sign-In and upload a cookies.txt exported from your browser "
+                        "(Browser mode does not work on cloud servers), or run ClipForge on your home PC."
+                    )
+                elif "confirm your age" in low or "sign in" in low:
                     msg = f"{msg} — This video is age-restricted by YouTube. Open Studio Settings → YouTube Sign-In (Cookies) to upload your cookies.txt or choose a signed-in browser, or use a public non-age-restricted video / local file."
                 raise HTTPException(status_code=502, detail=f"Could not analyse this YouTube video: {msg}") from exc
             cached = (now, moments, title, uploader, info)

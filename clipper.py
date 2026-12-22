@@ -407,10 +407,21 @@ def _load_runtime_config(config=None):
 
 
 def _get_youtube_auth_options(config=None):
-    """Build optional yt-dlp authentication options from user-configured cookies or browser."""
+    """Build optional yt-dlp authentication options from user-configured cookies, env var, or browser."""
     cfg = _load_runtime_config(config)
     auth = cfg.get("youtube_auth") or {}
     mode = str(auth.get("mode", "none") or "none").strip().lower()
+    env_cookies = (os.environ.get("CLIPFORGE_YOUTUBE_COOKIES") or "").strip()
+    if env_cookies:
+        default_cookie_path = os.path.join(BASE_DIR, "cookies.txt")
+        if not os.path.isfile(default_cookie_path) or os.path.getsize(default_cookie_path) == 0:
+            try:
+                with open(default_cookie_path, "w", encoding="utf-8") as fh:
+                    fh.write(env_cookies + "\n")
+            except OSError:
+                pass
+        if mode == "none" and os.path.isfile(default_cookie_path) and os.path.getsize(default_cookie_path) > 0:
+            mode = "cookies_file"
 
     if mode == "cookies_file":
         raw_path = str(auth.get("cookies_file") or "cookies.txt").strip().strip('"')
@@ -429,6 +440,13 @@ def _get_youtube_auth_options(config=None):
                 "cli_args": ["--cookies-from-browser", browser],
             }
 
+    return {"ytdlp_opts": {}, "cli_args": []}
+
+
+def _ytdlp_js_runtime_options():
+    """Enable Node.js JS runtime for yt-dlp when installed (e.g. Docker/Linux cloud)."""
+    if shutil.which("node"):
+        return {"ytdlp_opts": {"js_runtimes": {"node": {}}}, "cli_args": ["--js-runtimes", "node"]}
     return {"ytdlp_opts": {}, "cli_args": []}
 
 
@@ -480,6 +498,7 @@ def find_top_viral_moments(url, num_clips=3, min_gap_seconds=90, clip_duration=3
 
     import yt_dlp
     auth_opts = _get_youtube_auth_options(config)
+    js_opts = _ytdlp_js_runtime_options()
     base_opts = {
         'skip_download': True,
         'quiet': True,
@@ -487,6 +506,7 @@ def find_top_viral_moments(url, num_clips=3, min_gap_seconds=90, clip_duration=3
         'noplaylist': True,
         'extractor_args': {'youtube': {'player_client': ['default', 'web_safari']}},
     }
+    base_opts.update(js_opts["ytdlp_opts"])
     base_opts.update(auth_opts["ytdlp_opts"])
     try:
         comment_opts = dict(base_opts)
@@ -504,8 +524,17 @@ def find_top_viral_moments(url, num_clips=3, min_gap_seconds=90, clip_duration=3
             info = ydl.extract_info(url, download=False)
     except Exception as exc:
         print(f"  ⚠️ Top comments could not be loaded; using video replay data instead ({exc}).")
-        with yt_dlp.YoutubeDL(base_opts) as ydl:
-            info = ydl.extract_info(url, download=False)
+        try:
+            with yt_dlp.YoutubeDL(base_opts) as ydl:
+                info = ydl.extract_info(url, download=False)
+        except Exception as base_exc:
+            if not auth_opts["ytdlp_opts"] and "not a bot" in str(base_exc).lower():
+                alt_opts = dict(base_opts)
+                alt_opts['extractor_args'] = {'youtube': {'player_client': ['tv_downgraded', 'mweb', 'web_safari']}}
+                with yt_dlp.YoutubeDL(alt_opts) as ydl:
+                    info = ydl.extract_info(url, download=False)
+            else:
+                raise
 
     title    = info.get('title', 'Video')
     uploader = info.get('uploader', '')
@@ -912,6 +941,7 @@ def download_section(url, start_sec, end_sec, target_prefix, config=None, exact_
         child_env["PATH"] = ffmpeg_dir + (os.pathsep + child_path if child_path else "")
 
     auth_opts = _get_youtube_auth_options(config)
+    js_opts = _ytdlp_js_runtime_options()
     primary_fmt, audio_lang = _build_ytdlp_format_selector(config, fallback_https_720=False)
     fallback_fmt, _ = _build_ytdlp_format_selector(config, fallback_https_720=True)
     if audio_lang != "auto":
@@ -920,6 +950,7 @@ def download_section(url, start_sec, end_sec, target_prefix, config=None, exact_
 
     dl_timeout = max(300, int(expected_dur * 6 + 180))
     last_error = None
+    extra_yt_args = []
     attempts = [(primary_fmt, "primary HTTPS"), (fallback_fmt, "720p HTTPS fallback")]
     for idx, (fmt_selector, label) in enumerate(attempts):
         for stale in glob.glob(f"{target_prefix}.*"):
@@ -938,7 +969,7 @@ def download_section(url, start_sec, end_sec, target_prefix, config=None, exact_
             "--no-part", "--retries", "3", "--fragment-retries", "3",
             "-o", f"{target_prefix}.%(ext)s",
             "--force-overwrites", "--no-warnings", "--verbose",
-        ] + auth_opts["cli_args"] + [url]
+        ] + js_opts["cli_args"] + extra_yt_args + auth_opts["cli_args"] + [url]
         try:
             subprocess.run(
                 cmd, check=True, capture_output=True, text=True,
@@ -946,6 +977,8 @@ def download_section(url, start_sec, end_sec, target_prefix, config=None, exact_
             )
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
             detail = (getattr(exc, "stderr", None) or getattr(exc, "stdout", None) or str(exc))
+            if not auth_opts["cli_args"] and "not a bot" in str(detail).lower():
+                extra_yt_args = ["--extractor-args", "youtube:player_client=tv_downgraded,mweb,web_safari"]
             last_error = (
                 f"Video section download failed ({label}): {str(detail)[-2600:]}\n"
                 f"Configured FFmpeg: {FFMPEG}\nConfigured FFprobe: {FFPROBE}\n"
