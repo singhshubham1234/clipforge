@@ -1,6 +1,7 @@
 Pillow>=10.0.0
 numpy>=1.26.0
-yt-dlp>=2025.1.0
+yt-dlp[default]>=2025.1.0
+yt-dlp-ejs>=0.8.0; python_version >= "3.11"
 faster-whisper>=1.1.0,<2.0
 av>=11,<18
 indic-transliteration>=2.3.75

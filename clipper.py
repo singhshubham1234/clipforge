@@ -530,9 +530,12 @@ def find_top_viral_moments(url, num_clips=3, min_gap_seconds=90, clip_duration=3
         except Exception as base_exc:
             if not auth_opts["ytdlp_opts"] and "not a bot" in str(base_exc).lower():
                 alt_opts = dict(base_opts)
-                alt_opts['extractor_args'] = {'youtube': {'player_client': ['tv_downgraded', 'mweb', 'web_safari']}}
-                with yt_dlp.YoutubeDL(alt_opts) as ydl:
-                    info = ydl.extract_info(url, download=False)
+                alt_opts['extractor_args'] = {'youtube': {'player_client': ['web_safari', 'tv']}}
+                try:
+                    with yt_dlp.YoutubeDL(alt_opts) as ydl:
+                        info = ydl.extract_info(url, download=False)
+                except Exception:
+                    raise base_exc
             else:
                 raise
 
@@ -978,7 +981,7 @@ def download_section(url, start_sec, end_sec, target_prefix, config=None, exact_
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
             detail = (getattr(exc, "stderr", None) or getattr(exc, "stdout", None) or str(exc))
             if not auth_opts["cli_args"] and "not a bot" in str(detail).lower():
-                extra_yt_args = ["--extractor-args", "youtube:player_client=tv_downgraded,mweb,web_safari"]
+                extra_yt_args = ["--extractor-args", "youtube:player_client=web_safari,tv"]
             last_error = (
                 f"Video section download failed ({label}): {str(detail)[-2600:]}\n"
                 f"Configured FFmpeg: {FFMPEG}\nConfigured FFprobe: {FFPROBE}\n"
